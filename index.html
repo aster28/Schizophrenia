@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Chatbot</title>
+  <style>
+    body { font-family: Arial; }
+    #chatbox { height: 300px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; }
+    input { width: 70%; }
+  </style>
+</head>
+<body>
+
+<h2>JSON Chatbot</h2>
+
+<div id="chatbox"></div>
+
+<input type="text" id="input" placeholder="Ask something..." />
+<button onclick="sendMessage()">Send</button>
+
+<script>
+async function sendMessage() {
+    const inputField = document.getElementById("input");
+    const message = inputField.value;
+
+    if (!message) return;
+
+    document.getElementById("chatbox").innerHTML += "<p><b>You:</b> " + message + "</p>";
+
+    try {
+        const response = await fetch("http://127.0.0.1:5000/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ message: message })
+        });
+
+        const data = await response.json();
+
+        document.getElementById("chatbox").innerHTML += "<p><b>Bot:</b> " + data.reply + "</p>";
+    } catch (error) {
+        document.getElementById("chatbox").innerHTML += "<p style='color:red;'>Error connecting to server</p>";
+    }
+
+    inputField.value = "";
+}
+</script>
+
+</body>
+</html>
